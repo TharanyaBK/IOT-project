@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 
 const VALID_USER = {
   email: 'admin@example.com',
@@ -73,8 +73,8 @@ function LineChart({ data }) {
   const pathData = points.map((p, index) => `${index === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ');
   return (
     <svg className="line-chart" viewBox={`0 0 ${Math.max(points.length * 4, 320)} 130`} preserveAspectRatio="none">
-      <polyline fill="none" stroke="#fb923c" strokeWidth="3" points={points.map((p) => p.join(',')).join(' ')} />
-      <path d={pathData} fill="none" stroke="rgba(251, 146, 60, 0.3)" strokeWidth="6" />
+      <polyline fill="none" stroke="var(--primary-accent)" strokeWidth="3" points={points.map((p) => p.join(',')).join(' ')} />
+      <path d={pathData} fill="none" stroke="var(--primary-accent)" opacity="0.3" strokeWidth="6" />
     </svg>
   );
 }
@@ -88,6 +88,13 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
+  const [theme, setTheme] = useState('dark');
+
+  useEffect(() => {
+    document.body.className = theme;
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(prev => prev === 'dark' ? 'light' : 'dark');
 
   const locationData = useMemo(
     () => sensorRows.filter((row) => row.location === selectedLocation),
@@ -144,14 +151,16 @@ function App() {
             {loginError && <div className="error-box">{loginError}</div>}
           </form>
 
-          <div className="login-note card">
-            <h2>Dashboard Benefits</h2>
-            <ul>
-              <li>Professional home wiring monitoring</li>
-              <li>Location-based anomaly detection</li>
-              <li>Safety alerts and remediation advice</li>
-            </ul>
-          </div>
+          <aside className="login-note">
+            <div className="login-note-inner">
+              <h2>Dashboard Benefits</h2>
+              <ul>
+                <li>Professional home wiring monitoring</li>
+                <li>Location-based anomaly detection</li>
+                <li>Safety alerts and remediation advice</li>
+              </ul>
+            </div>
+          </aside>
         </div>
       </div>
     );
@@ -162,11 +171,16 @@ function App() {
       <header className="topbar card">
         <div>
           <h1>Home Wiring Anomaly Dashboard</h1>
-          <p>Monitor the health of home wiring sensors, detect unstable current patterns, and get location-based recommendations.</p>
+          <p className="topbar-subtitle">Monitor the health of home wiring sensors, detect unstable current patterns, and get location-based recommendations.</p>
         </div>
         <div className="topbar-actions">
-          <button className="outline-button" onClick={refreshData}>Refresh Sensor Input</button>
-          <span>Last refresh: {lastRefresh}</span>
+          <div className="actions-row">
+            <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+              {theme === 'dark' ? '☀️' : '🌙'}
+            </button>
+            <button className="outline-button" onClick={refreshData}>Refresh Sensor Input</button>
+          </div>
+          <span className="last-refresh">Last refresh: {lastRefresh}</span>
         </div>
       </header>
 
